@@ -99,13 +99,58 @@ class UserNotifier extends StateNotifier<AsyncValue<UserProfile?>> {
   }
 }
 
+class SettingsNotifier extends StateNotifier<UserSettings> {
+  static const String _settingsKey = 'user_settings';
+
+  SettingsNotifier() : super(UserSettings()) {
+    loadSettings();
+  }
+
+  void loadSettings() {
+    final box = StorageService.settingsBox;
+    if (box.isNotEmpty) {
+      final settings = box.get(_settingsKey);
+      if (settings != null) {
+        state = settings;
+      }
+    }
+  }
+
+  Future<void> updateSettings(UserSettings newSettings) async {
+    final box = StorageService.settingsBox;
+    await box.put(_settingsKey, newSettings);
+    state = newSettings;
+  }
+
+  Future<void> setDailyQuestionLimit(int limit) async {
+    await updateSettings(state.copyWith(dailyQuestionLimit: limit));
+  }
+
+  Future<void> setDailyTimeLimit(int minutes) async {
+    await updateSettings(state.copyWith(dailyTimeLimit: minutes));
+  }
+
+  Future<void> setDifficultyMode(DifficultyMode mode) async {
+    await updateSettings(state.copyWith(difficultyMode: mode));
+  }
+
+  Future<void> setParentPin(String pin) async {
+    await updateSettings(state.copyWith(parentPin: pin));
+  }
+
+  bool checkPin(String input) {
+    return input == (state.parentPin ?? '1234');
+  }
+}
+
 final userProvider =
     StateNotifierProvider<UserNotifier, AsyncValue<UserProfile?>>((ref) {
   return UserNotifier();
 });
 
-final settingsProvider = StateProvider<UserSettings>((ref) {
-  return UserSettings();
+final settingsProvider =
+    StateNotifierProvider<SettingsNotifier, UserSettings>((ref) {
+  return SettingsNotifier();
 });
 
 final hasUserProvider = Provider<bool>((ref) {

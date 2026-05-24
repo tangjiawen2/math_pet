@@ -10,6 +10,7 @@ class StorageService {
   static const String petBoxName = 'pet_box';
   static const String inventoryBoxName = 'inventory_box';
   static const String recordBoxName = 'record_box';
+  static const String settingsBoxName = 'settings_box';
 
   static Future<void> initialize() async {
     await Hive.initFlutter();
@@ -31,6 +32,7 @@ class StorageService {
     await Hive.openBox<Pet>(petBoxName);
     await Hive.openBox<InventoryItem>(inventoryBoxName);
     await Hive.openBox<QuestionRecord>(recordBoxName);
+    await Hive.openBox<UserSettings>(settingsBoxName);
   }
 
   static Box<UserProfile> get userBox => Hive.box<UserProfile>(userBoxName);
@@ -39,4 +41,6 @@ class StorageService {
       Hive.box<InventoryItem>(inventoryBoxName);
   static Box<QuestionRecord> get recordBox =>
       Hive.box<QuestionRecord>(recordBoxName);
+  static Box<UserSettings> get settingsBox =>
+      Hive.box<UserSettings>(settingsBoxName);
 }
